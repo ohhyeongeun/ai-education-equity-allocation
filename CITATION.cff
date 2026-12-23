@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this working paper, dataset, or simulation code, please cite it as below."
+title: "Equitable Allocation of AI-Enabled Educational Opportunities Across Governance Regimes: Optimization, Causal Evaluation Design, and Comparative Political Analysis"
+type: dataset
+authors:
+  - family-names: "Oh"
+    given-names: "Hyeon-Geun"
+    orcid: "https://orcid.org/0009-0007-6327-2520"
+    affiliation: "Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea"
+date-released: "2026-12-23"
+version: "0.1.0"
+license: "CC-BY-4.0"
+keywords:
+  - "AI in education"
+  - "educational equity"
+  - "welfare economics"
+  - "Atkinson social welfare"
+  - "comparative political economy"
+  - "digital public infrastructure"
+  - "Lean 4"
+repository-code: "https://github.com/ohhyeongeun/ai-education-equity-allocation"
+abstract: >-
+  A working paper and reproducible computational project analyzing how
+  governments allocate AI-enabled educational opportunities across heterogeneous
+  student populations. Combines constrained welfare optimization (Utilitarian,
+  Rawlsian Maximin, Nash Proportional Fairness, Atkinson isoelastic welfare,
+  and Minimum-Floor Hybrid rules), causal evaluation design, a pure Lean 4.37.1
+  algebraic invariants module, and comparative political analysis across six
+  countries (Finland, Estonia, Singapore, South Korea, United States, and India).
