@@ -1,0 +1,87 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\title{\textbf{Equitable Allocation of AI-Enabled Educational Opportunities Across Governance Regimes: Optimization, Causal Evaluation Design, and Comparative Political Analysis}}
+
+\author{
+  Hyeon-Geun Oh\\
+  \small Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea\\
+  \small ORCID: \href{https://orcid.org/0009-0007-6327-2520}{0009-0007-6327-2520}
+}
+
+\date{December 23, 2026 \quad (Working Paper v0.1.0)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Artificial intelligence (AI) can lower the marginal cost of personalized instruction, multilingual translation, and teacher lesson preparation, yet unguided deployment risks widening pre-existing educational divides across income, geography, and language. This working paper examines how governments allocate finite AI-enabled educational resources---compute and tutoring tokens, teacher professional development, connectivity, and localized curriculum---across heterogeneous student groups. Combining (1) verified comparative policy evidence across six countries (Finland, Estonia, Singapore, South Korea, United States, and India), (2) constrained welfare optimization comparing Utilitarian, Atkinson, Nash Proportional Fairness, Minimum-Floor Hybrid, and Rawlsian Maximin rules, (3) a causal evaluation and algorithmic auditing framework, and (4) a pure Lean 4.37.1 formalization of internal algebraic invariants, the paper shows that regime architecture matters as much as total spending. In a stylized six-group simulation ($B=4.5$, seed \texttt{20261223}), moving from Utilitarian ($\varepsilon=0$) to Nash Proportional Fairness ($\varepsilon=1.0$) sacrifices less than 1\% of mean outcome ($84.805 \to 83.995$) while reducing the Gini coefficient by 18.1\% ($0.1929 \to 0.1580$) and raising the worst-off group's outcome by $+7.50$ points ($40.147 \to 47.644$).
+\end{abstract}
+
+\section{Introduction}
+International evidence highlights a tension between rapid AI adoption and equitable, durable learning. According to the \emph{OECD Digital Education Outlook 2026}, 37\% of lower secondary teachers used AI in their work in 2024 (TALIS 2024), 57\% agree AI improves lesson planning, and 72\% warn that AI may harm academic integrity \citep{oecd2026deo}. A randomized controlled trial in T\"urkiye summarized in the same report shows that students practicing mathematics with generic generative AI scored $+48\%$ higher during practice yet $-17\%$ lower on unassisted exams \citep{oecd2026deo}. At the global level, \citet{unesco2023gem} cautions that digital technologies often bypass the most disadvantaged learners, while \citet{worldbank2026costing} documents fixed-broadband penetration in 2024 of only 1\% in low-income countries and 5\% in lower-middle-income countries versus 32\% in upper-middle-income and 38\% in high-income countries.
+
+\paragraph{Data Separation Notice.} Country policy statistics and international indicators in Section~\ref{sec:comparative} come from verified public primary sources. By contrast, student-group baselines, unit costs, readiness factors, and regime calibration parameters in Sections~\ref{sec:model}--\ref{sec:results} are \emph{stylized illustrative inputs} used to isolate optimization and institutional tradeoffs rather than national student microdata.
+
+\section{Verified Comparative Policy Evidence}
+\label{sec:comparative}
+We compare six countries spanning distinct welfare-state and governance regimes: Finland \citep{oecd2025eag_fi,finland_edufi2025,eu2024aiact}, Estonia \citep{oecd2025eag_ee,eestonia2025aileap,estonia_tihupe2026}, Singapore \citep{singapore_moe_edtech,singapore_moe_sls}, South Korea \citep{oecd2025eag,korea_moe2024aidt,marluc2026korea_aidt}, United States \citep{oecd2025eag_us,us_ed2023ai}, and India \citep{india_pib2026ai,worldbank2026costing}.
+
+\section{Mathematical Formulation and Formal Verification}
+\label{sec:model}
+Let $n$ student groups $i = 1,\dots,n$ have population shares $w_i > 0$ ($\sum_i w_i = 1$), baseline attainment $y_{0,i}$, readiness factor $\alpha_i > 0$, unit delivery cost $c_i > 0$, minimum floor $m_i \ge 0$, and capacity bound $u_i$. Under a concave production function $y_i(x_i) = y_{0,i} + 18 \alpha_i \ln(1 + x_i)$ and budget constraint $\sum_i w_i c_i x_i \le B$, we maximize isoelastic/Atkinson social welfare alongside a Minimum-Floor + Nash Hybrid rule ($x_i \ge m_i$) and Rawlsian Maximin. A pure Lean~4.37.1 module (\texttt{lean/AllocationInvariants.lean}; zero Mathlib, zero \texttt{sorry}, zero custom axioms) proves internal algebraic invariants over discrete allocations.
+
+\section{Stylized Simulation Results}
+\label{sec:results}
+\begin{table}[h]
+\centering
+\caption{Stylized Simulation Results Across Allocation Rules ($B = 4.5$, Seed \texttt{20261223})}
+\label{tab:summary}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Allocation Rule & Mean & $y_{\min}$ & Gini & Theil-T & $A(\varepsilon=1)$ & Bottom Ratio \\
+\midrule
+Utilitarian ($\varepsilon=0$)     & 84.805 & 40.147 & 0.1929 & 0.0600 & 0.0625 & 0.4734 \\
+Atkinson ($\varepsilon=0.5$)      & 84.560 & 44.511 & 0.1735 & 0.0482 & 0.0498 & 0.5264 \\
+Nash / Prop.\ ($\varepsilon=1.0$) & 83.995 & 47.644 & 0.1580 & 0.0398 & 0.0409 & 0.5672 \\
+Atkinson ($\varepsilon=2.0$)      & 82.487 & 51.851 & 0.1342 & 0.0286 & 0.0292 & 0.6286 \\
+Hybrid (Floor + Nash)             & 83.995 & 47.644 & 0.1580 & 0.0398 & 0.0409 & 0.5672 \\
+Rawlsian Maximin                  & 73.453 & 64.012 & 0.0918 & 0.0181 & 0.0167 & 0.8715 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../figures/fig1_allocation_rules_comparison.png}
+  \caption{Per-student allocations and post-AI Gini coefficients across allocation rules (stylized parameters).}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../figures/fig2_pareto_frontier_regimes.png}
+  \caption{Efficiency--equity Pareto frontier (Atkinson sweep) and stylized country-regime archetypes.}
+\end{figure}
+
+\section*{AI-Assistance Disclosure}
+This working paper, simulation code, unit tests, and Lean~4 formalization were drafted with assistance from an AI research assistant (Gemini, Google) under the author's direction. All cited policy documents, statistics, and URLs were verified against public primary institutional sources.
+
+\bibliographystyle{plainnat}
+\bibliography{../references}
+\end{document}
