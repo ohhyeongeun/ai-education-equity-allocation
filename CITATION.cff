@@ -23,7 +23,7 @@ abstract: >-
   A working paper and reproducible computational project analyzing how
   governments allocate AI-enabled educational opportunities across heterogeneous
   student populations. Combines constrained welfare optimization (Utilitarian,
-  Rawlsian Maximin, Nash Proportional Fairness, Atkinson isoelastic welfare,
+  Rawlsian Maximin, Atkinson isoelastic welfare,
   and Minimum-Floor Hybrid rules), causal evaluation design, a pure Lean 4.37.1
   algebraic invariants module, and comparative political analysis across six
   countries (Finland, Estonia, Singapore, South Korea, United States, and India).

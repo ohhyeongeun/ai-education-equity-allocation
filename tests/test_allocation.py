@@ -25,7 +25,7 @@ def test_budget_conservation_and_bounds():
 
     solvers = [
         ("util", sim._solve_atkinson_welfare(groups, budget, eps=0.0)),
-        ("nash", sim._solve_atkinson_welfare(groups, budget, eps=1.0)),
+        ("atk1", sim._solve_atkinson_welfare(groups, budget, eps=1.0)),
         ("atk2", sim._solve_atkinson_welfare(groups, budget, eps=2.0)),
         ("hybrid", sim.solve_hybrid_floor_proportional(groups, budget)),
         ("rawls", sim.solve_rawlsian_maximin(groups, budget)),
@@ -56,6 +56,35 @@ def test_rawlsian_maximizes_worst_off_over_utilitarian():
     assert float(np.sum(np.array([g.population_share for g in groups]) * y_util)) >= (
         float(np.sum(np.array([g.population_share for g in groups]) * y_rawls)) - 1e-5
     )
+
+
+def test_rawlsian_tie_break_is_mean_maximizing():
+    """At B = 4.5 the worst-off group hits its cap, so maximin alone leaves ties."""
+    groups = sim.default_groups()
+    w = np.array([g.population_share for g in groups])
+    c = np.array([g.unit_cost for g in groups])
+    u = np.array([g.cap for g in groups])
+    x = sim.solve_rawlsian_maximin(groups, 4.5)
+    y = sim.effective_outcome(x, groups)
+    assert x[5] == pytest.approx(u[5], abs=1e-6)
+    y_min = float(np.min(y))
+    # Marginal mean gain per unit cost is equal across groups strictly inside their bounds.
+    alpha = np.array([g.readiness_alpha for g in groups])
+    rate = 18.0 * alpha / (1.0 + x) / c
+    inside = (y > y_min + 1e-3) & (x < u - 1e-3) & (x > 1e-3)
+    assert inside.sum() >= 2
+    assert np.ptp(rate[inside]) < 1e-2
+    assert float(np.sum(w * c * x)) == pytest.approx(4.5, abs=1e-6)
+
+
+def test_floor_barely_binds_at_baseline_budget_but_binds_at_low_budget():
+    groups = sim.default_groups()
+    gap = lambda b: float(
+        np.min(sim.effective_outcome(sim.solve_hybrid_floor_proportional(groups, b), groups))
+        - np.min(sim.effective_outcome(sim._solve_atkinson_welfare(groups, b, eps=1.0), groups))
+    )
+    assert abs(gap(4.5)) < 1e-2
+    assert gap(2.6) > 1.0
 
 
 def test_inequality_metrics_bounds_and_pigou_dalton():
