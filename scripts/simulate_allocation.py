@@ -43,7 +43,7 @@ class StudentGroup:
     group_id: str
     label: str
     population_share: float  # w_i, sums to 1.0
-    baseline_attainment: float  # y0_i (normalized 0-100 scale)
+    baseline_attainment: float  # y0_i (index; outcomes are not bounded at 100)
     readiness_alpha: float  # productivity / absorption factor alpha_i
     unit_cost: float  # c_i: cost per effective AI-ed unit (connectivity/localization premium)
     min_floor: float  # m_i: guaranteed minimum effective units (per student)
@@ -183,7 +183,26 @@ def solve_rawlsian_maximin(groups: List[StudentGroup], budget: float) -> np.ndar
     )
     if not res.success:
         raise RuntimeError(f"Rawlsian optimization failed: {res.message}")
-    return np.clip(res.x[:n], 0.0, u)
+    # Tie-break. Once the worst-off group reaches its cap, y_min cannot rise further and
+    # any use of the leftover budget is maximin-optimal. Report the one with the highest
+    # weighted mean, so that the result does not depend on where the solver stops.
+    alpha = np.array([g.readiness_alpha for g in groups], dtype=float)
+    y_min = float(np.min(effective_outcome(np.clip(res.x[:n], 0.0, u), groups)))
+    need = np.clip(np.expm1((y_min - y0) / (18.0 * alpha)), 0.0, u)
+    leftover = budget - float(np.sum(w * c * need))
+    room = float(np.sum(w * c * (u - need)))
+    start = need + (u - need) * (min(1.0, max(0.0, leftover) / room) if room > 0 else 0.0)
+    best = minimize(
+        lambda x: -float(np.sum(w * effective_outcome(x, groups))),
+        start,
+        method="SLSQP",
+        bounds=list(zip(need, u)),
+        constraints=[{"type": "ineq", "fun": lambda x: budget - float(np.sum(w * c * x))}],
+        options={"ftol": 1e-12, "maxiter": 800},
+    )
+    if not best.success:
+        raise RuntimeError(f"Rawlsian tie-break failed: {best.message}")
+    return np.clip(best.x, need, u)
 
 
 def solve_hybrid_floor_proportional(groups: List[StudentGroup], budget: float) -> np.ndarray:
@@ -221,7 +240,7 @@ def stylized_country_regimes() -> List[Dict]:
     return [
         {"country": "Finland", "regime": "Social Democratic (EU Rights-Based)", "budget_index": 4.8, "rule": "Hybrid_Floor_Prop", "effective_eps": 2.2, "dpi_note": "Strong public law, GDPR/EU AI Act, municipal teacher autonomy"},
         {"country": "Estonia", "regime": "Digital-State Small Democracy (PPP)", "budget_index": 4.4, "rule": "Atkinson_e2.0", "effective_eps": 1.9, "dpi_note": "TI-Hupe / AI Leap PPP, rapid universal upper-secondary onboarding"},
-        {"country": "Singapore", "regime": "Developmental Technocratic State", "budget_index": 5.2, "rule": "Nash", "effective_eps": 1.1, "dpi_note": "Centralized SLS public platform + PDLP device provisioning"},
+        {"country": "Singapore", "regime": "Developmental Technocratic State", "budget_index": 5.2, "rule": "Atkinson_e1.1", "effective_eps": 1.1, "dpi_note": "Centralized SLS public platform + PDLP device provisioning"},
         {"country": "South Korea", "regime": "Developmental Fast-Follower (Contested Rollout)", "budget_index": 4.9, "rule": "Atkinson_e0.5", "effective_eps": 0.7, "dpi_note": "High hardware spending; AIDT downgraded to optional materials in 2025"},
         {"country": "United States", "regime": "Federal Liberal Market", "budget_index": 5.0, "rule": "Utilitarian", "effective_eps": 0.1, "dpi_note": "District-level fragmented procurement; high private EdTech dispersion"},
         {"country": "India", "regime": "Constrained-Capacity Federal DPI State", "budget_index": 2.6, "rule": "Hybrid_Floor_Prop", "effective_eps": 1.6, "dpi_note": "DIKSHA/SWAYAM DPI scale, 22-language translation, rural connectivity bottleneck"},
@@ -234,7 +253,7 @@ def run_simulation() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, Dict]:
     rules = {
         "Utilitarian": _solve_atkinson_welfare(groups, budget, eps=0.0),
         "Atkinson_e0.5": _solve_atkinson_welfare(groups, budget, eps=0.5),
-        "Nash": _solve_atkinson_welfare(groups, budget, eps=1.0),
+        "Atkinson_e1.0": _solve_atkinson_welfare(groups, budget, eps=1.0),
         "Atkinson_e2.0": _solve_atkinson_welfare(groups, budget, eps=2.0),
         "Hybrid_Floor_Prop": solve_hybrid_floor_proportional(groups, budget),
         "Rawlsian_Maximin": solve_rawlsian_maximin(groups, budget),
@@ -307,8 +326,8 @@ def _plot_fig1(df_groups: pd.DataFrame, df_summary: pd.DataFrame, baseline: Dict
     plt.rcParams.update({"font.size": 10, "axes.titlesize": 11, "axes.titleweight": "bold"})
     fig, axes = plt.subplots(1, 2, figsize=(13.2, 5.2), dpi=180)
     ax = axes[0]
-    order = ["Utilitarian", "Nash", "Hybrid_Floor_Prop", "Rawlsian_Maximin"]
-    labels = ["Utilitarian\n(ε=0)", "Nash / Prop.\n(ε=1)", "Hybrid\n(Floor+Nash)", "Rawlsian\nMaximin"]
+    order = ["Utilitarian", "Atkinson_e1.0", "Hybrid_Floor_Prop", "Rawlsian_Maximin"]
+    labels = ["Utilitarian\n(ε=0)", "Atkinson\n(ε=1)", "Hybrid\n(Floor + ε=1)", "Rawlsian\nMaximin"]
     colors = ["#4C72B0", "#55A868", "#DD8452", "#C44E52"]
     groups = ["G1", "G2", "G3", "G4", "G5", "G6"]
     x_pos, width = np.arange(len(groups)), 0.20
@@ -323,8 +342,8 @@ def _plot_fig1(df_groups: pd.DataFrame, df_summary: pd.DataFrame, baseline: Dict
     ax.legend(frameon=False, fontsize=8.2, ncol=2)
 
     ax2 = axes[1]
-    rule_order = ["Utilitarian", "Atkinson_e0.5", "Nash", "Atkinson_e2.0", "Hybrid_Floor_Prop", "Rawlsian_Maximin"]
-    short = ["Util.", "Atk.\n0.5", "Nash\n(1.0)", "Atk.\n2.0", "Hybrid\nFloor", "Rawls.\nMax."]
+    rule_order = ["Utilitarian", "Atkinson_e0.5", "Atkinson_e1.0", "Atkinson_e2.0", "Hybrid_Floor_Prop", "Rawlsian_Maximin"]
+    short = ["Util.", "Atk.\n0.5", "Atk.\n1.0", "Atk.\n2.0", "Hybrid\nFloor", "Rawls.\nMax."]
     sub_s = df_summary.set_index("rule").loc[rule_order]
     xp = np.arange(len(rule_order))
     bars = ax2.bar(xp, sub_s["gini"].values, color="#4C72B0", alpha=0.88, width=0.58, label="Post-AI Gini")
@@ -355,6 +374,7 @@ def _plot_fig2(df_pareto: pd.DataFrame, df_regimes: pd.DataFrame) -> None:
     ax.set_xlabel("Weighted Mean Outcome (Efficiency)")
     ax.set_ylabel("Worst-Off Group Outcome $y_{\\min}$ (Equity)")
     ax.set_title("A. Efficiency–Equity Pareto Frontier (Atkinson Sweep)")
+    ax.margins(0.09)
     ax.grid(True, linestyle="--", alpha=0.35)
     ax.legend(frameon=False, fontsize=8.5)
 
@@ -364,13 +384,14 @@ def _plot_fig2(df_pareto: pd.DataFrame, df_regimes: pd.DataFrame) -> None:
         ax2.scatter(r["gini"], r["mean_outcome"], s=155, color=palette.get(r["country"], "#333333"), edgecolor="white", linewidth=1.2, zorder=4)
         dx, dy = (0.003, 0.4)
         if r["country"] == "United States":
-            dx, dy = (-0.024, -1.2)
+            dx, dy = (-0.066, -0.5)
         elif r["country"] == "South Korea":
             dx, dy = (-0.015, 0.9)
         ax2.annotate(f"{r['country']}\n(B={r['stylized_budget']:.1f}, ε={r['stylized_eps']:.1f})", (r["gini"], r["mean_outcome"]), textcoords="offset points", xytext=(dx * 1000, dy * 10), fontsize=8, color="#222222")
     ax2.set_xlabel("Simulated Outcome Gini (lower = more equal)")
     ax2.set_ylabel("Simulated Weighted Mean Outcome")
-    ax2.set_title("B. Stylized Country-Regime Archetypes (Illustrative Only)")
+    ax2.set_title("B. Author-Assigned Country Settings (Illustrative Only)")
+    ax2.margins(0.09)
     ax2.grid(True, linestyle="--", alpha=0.35)
     fig.suptitle("Efficiency–Equity Tradeoffs and Comparative Governance Regimes (Stylized Parameters)", fontsize=12.5, fontweight="bold", y=1.02)
     plt.tight_layout()

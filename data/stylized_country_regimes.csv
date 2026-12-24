@@ -1,7 +1,7 @@
 country,regime,stylized_budget,stylized_eps,mean_outcome,min_outcome,gini,atkinson_e1,bottom_access_ratio,dpi_note
-Finland,Social Democratic (EU Rights-Based),4.8,2.2,84.9891,48.339,0.15741,0.04057,0.56877,"Strong public law, GDPR/EU AI Act, municipal teacher autonomy"
+Finland,Social Democratic (EU Rights-Based),4.8,2.2,84.9891,48.3391,0.15741,0.04057,0.56877,"Strong public law, GDPR/EU AI Act, municipal teacher autonomy"
 Estonia,Digital-State Small Democracy (PPP),4.4,1.9,82.3019,51.2751,0.13634,0.03015,0.62301,"TI-Hupe / AI Leap PPP, rapid universal upper-secondary onboarding"
-Singapore,Developmental Technocratic State,5.2,1.1,86.1047,49.7367,0.15405,0.03878,0.57763,Centralized SLS public platform + PDLP device provisioning
+Singapore,Developmental Technocratic State,5.2,1.1,86.1047,49.7368,0.15405,0.03878,0.57763,Centralized SLS public platform + PDLP device provisioning
 South Korea,Developmental Fast-Follower (Contested Rollout),4.9,0.7,85.672,46.8013,0.166,0.04534,0.54629,High hardware spending; AIDT downgraded to optional materials in 2025
 United States,Federal Liberal Market,5.0,0.1,86.4115,42.333,0.18696,0.05842,0.4899,District-level fragmented procurement; high private EdTech dispersion
 India,Constrained-Capacity Federal DPI State,2.6,1.6,75.8752,43.4245,0.15881,0.04089,0.57232,"DIKSHA/SWAYAM DPI scale, 22-language translation, rural connectivity bottleneck"
