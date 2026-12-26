@@ -4,7 +4,7 @@ Equitable Allocation of AI-Enabled Educational Opportunities
 Reproducible Optimization, Inequality Metrics, and Pareto Frontier Simulation
 
 Author: Hyeon-Geun Oh (오현근 / 吳賢根)
-Affiliation: Department of Cadastral Science, Cheongju University
+Affiliation: Department of Land Management, College of Humanities and Social Sciences, Cheongju University
 ORCID: https://orcid.org/0009-0007-6327-2520
 License: MIT (code) / CC-BY-4.0 (data, figures, documentation)
 

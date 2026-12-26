@@ -1,7 +1,7 @@
 # Equitable Allocation of AI-Enabled Educational Opportunities Across Governance Regimes: Optimization, Causal Evaluation Design, and Comparative Political Analysis
 
 **Author:** Hyeon-Geun Oh (`오현근` / `吳賢根`)  
-**Affiliation:** Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea  
+**Affiliation:** Department of Land Management, College of Humanities and Social Sciences, Cheongju University, Cheongju, Republic of Korea  
 **ORCID:** https://orcid.org/0009-0007-6327-2520  
 **Date:** December 23, 2026 (Working Paper, revised after v0.1.0)  
 **License:** CC-BY-4.0 (text, figures, data) / MIT (code, tests, Lean 4 proofs)

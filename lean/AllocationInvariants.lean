@@ -12,7 +12,7 @@ They do NOT certify external empirical validity, causal learning gains, or
 political feasibility in any specific national education system.
 
 Author: Hyeon-Geun Oh (오현근 / 吳賢根)
-Affiliation: Department of Cadastral Science, Cheongju University
+Affiliation: Department of Land Management, College of Humanities and Social Sciences, Cheongju University
 ORCID: https://orcid.org/0009-0007-6327-2520
 License: MIT
 -/
