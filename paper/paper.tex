@@ -26,11 +26,16 @@
 
 \date{December 23, 2026 \quad (Working Paper, revised after v0.1.0)}
 
+\setlength{\emergencystretch}{3em}
+\usepackage{xurl}
 \begin{document}
 \maketitle
 
 \begin{abstract}
 Artificial intelligence (AI) can lower the marginal cost of personalized instruction, multilingual translation, and teacher lesson preparation, yet unguided deployment risks widening pre-existing educational divides across income, geography, and language. This working paper examines how governments allocate finite AI-enabled educational resources---compute and tutoring tokens, teacher professional development, connectivity, and localized curriculum---across heterogeneous student groups. Combining (1) verified comparative policy evidence across six countries (Finland, Estonia, Singapore, South Korea, United States, and India), (2) constrained welfare optimization comparing Utilitarian, Atkinson, Minimum-Floor Hybrid, and Rawlsian Maximin rules, (3) a causal evaluation and algorithmic auditing framework, and (4) a pure Lean 4.37.1 formalization of internal algebraic invariants, the paper compares allocation rules. At a fixed budget, the choice of rule changes the distribution of outcomes far more than their mean. The simulation does not compare governance regimes with total spending, and its country settings are chosen by the author. In the stylized six-group simulation ($B=4.5$, seed \texttt{20261223}), moving from Utilitarian ($\varepsilon=0$) to an Atkinson rule with $\varepsilon=1$ sacrifices less than 1\% of mean outcome ($84.805 \to 83.995$) while reducing the Gini coefficient by 18.1\% ($0.1929 \to 0.1580$) and raising the worst-off group's outcome by $+7.50$ points ($40.147 \to 47.644$).
+
+\medskip
+\noindent\textbf{Keywords:} artificial intelligence in education; resource allocation; educational equity; Atkinson welfare function; comparative education policy
 \end{abstract}
 
 \section{Introduction}
@@ -44,7 +49,7 @@ We compare six countries spanning distinct welfare-state and governance regimes:
 
 \section{Mathematical Formulation and Formal Verification}
 \label{sec:model}
-Let $n$ student groups $i = 1,\dots,n$ have population shares $w_i > 0$ ($\sum_i w_i = 1$), baseline attainment $y_{0,i}$, readiness factor $\alpha_i > 0$, unit delivery cost $c_i > 0$, minimum floor $m_i \ge 0$, and capacity bound $u_i$. Under a concave production function $y_i(x_i) = y_{0,i} + 18 \alpha_i \ln(1 + x_i)$ and budget constraint $\sum_i w_i c_i x_i \le B$, we maximize isoelastic/Atkinson social welfare alongside a Minimum-Floor Hybrid rule ($\varepsilon=1$ with $x_i \ge m_i$) and Rawlsian Maximin. Outcomes are an index and are not bounded at 100. The $\varepsilon=1$ rule maximizes $\sum_i w_i \ln y_i$ over final outcomes; it is not a Nash bargaining rule, which would use gains $y_i - y_{0,i}$. Maximin fixes only the worst-off outcome, so among maximin allocations we report the one with the highest mean. A pure Lean~4.37.1 module (\texttt{lean/AllocationInvariants.lean}; zero Mathlib, zero \texttt{sorry}, zero custom axioms) proves internal algebraic invariants over discrete allocations.
+Let $n$ student groups $i = 1,\dots,n$ have population shares $w_i > 0$ ($\sum_i w_i = 1$), baseline attainment $y_{0,i}$, readiness factor $\alpha_i > 0$, unit delivery cost $c_i > 0$, minimum floor $m_i \ge 0$, and capacity bound $u_i$. Under a concave production function $y_i(x_i) = y_{0,i} + 18 \alpha_i \ln(1 + x_i)$ and budget constraint $\sum_i w_i c_i x_i \le B$, we maximize isoelastic/Atkinson social welfare alongside a Minimum-Floor Hybrid rule ($\varepsilon=1$ with $x_i \ge m_i$) and Rawlsian Maximin. Outcomes are an index and are not bounded at 100. The $\varepsilon=1$ rule maximizes $\sum_i w_i \ln y_i$ over final outcomes; it is not a Nash bargaining rule, which would use gains $y_i - y_{0,i}$. Maximin fixes only the worst-off outcome, so among maximin allocations we report the one with the highest mean. A pure Lean~4.37.1 module (\texttt{lean/\allowbreak{}Allocation\allowbreak{}Invariants.\allowbreak{}lean}; zero Mathlib, zero \texttt{sorry}, zero custom axioms) proves internal algebraic invariants over discrete allocations.
 
 \section{Stylized Simulation Results}
 \label{sec:results}
@@ -52,7 +57,7 @@ At $B=4.5$ the worst-off group reaches its cap ($x=12$, $y_{\min}=64.01$) at a c
 
 \begin{table}[h]
 \centering
-\caption{Stylized Simulation Results Across Allocation Rules ($B = 4.5$, Seed \texttt{20261223})}
+\caption{Stylized Simulation Results Across Allocation Rules ($B = 4.5$, Seed \texttt{20261223}). Source: author's simulation.}
 \label{tab:summary}
 \small
 \begin{tabular}{lrrrrrr}
@@ -72,17 +77,29 @@ Rawlsian Maximin                  & 73.651 & 64.012 & 0.0883 & 0.0153 & 0.0145 &
 \begin{figure}[h]
   \centering
   \includegraphics[width=0.98\textwidth]{../figures/fig1_allocation_rules_comparison.png}
-  \caption{Per-student allocations and post-AI Gini coefficients across allocation rules (stylized parameters).}
+  \caption{Per-student allocations and post-AI Gini coefficients across allocation rules (stylized parameters). Source: author's simulation.}
 \end{figure}
 
 \begin{figure}[h]
   \centering
   \includegraphics[width=0.98\textwidth]{../figures/fig2_pareto_frontier_regimes.png}
-  \caption{Efficiency--equity Pareto frontier (Atkinson sweep) and author-assigned country settings. Panel B is illustrative and is not evidence about the countries.}
+  \caption{Efficiency--equity Pareto frontier (Atkinson sweep) and author-assigned country settings. Panel B is illustrative and is not evidence about the countries. Source: author's simulation.}
 \end{figure}
+
+\section{Limitations}
+The simulation describes one parameterization. The six student groups, their baselines, unit costs, readiness factors and response curves were chosen by the author, so the percentages reported here should not be read as forecasts for any country.
+
+The country comparison draws on public documents with different years, definitions and education levels, and the Korean findings are cited partly through a news report and a secondary case study. It describes policies and does not estimate their effects.
+
+The model is static. It leaves out teacher labour supply, peer effects, private tutoring and changes in the price of computation, any of which could change the ordering of the rules.
+
+\section{Conclusion}
+At a fixed budget of $B=4.5$, moving from the utilitarian rule to an Atkinson rule with $\varepsilon=1$ lowered the mean outcome by less than 1\% and the Gini coefficient by 18.1\%. The maximin rule raised the worst-off group most, but at the upper end of its range it still lowered the mean from 84.8 to 73.7. Guaranteed floors mattered only when the budget was tight. In this model, then, the choice of rule is mainly a choice about distribution. Whether the same holds in schools has to be tested with trials that measure delayed, unassisted performance as well as assisted practice.
 
 \section*{AI-Assistance Disclosure}
 This working paper, simulation code, unit tests, and Lean~4 formalization were drafted with assistance from an AI research assistant (Gemini, Google) under the author's direction. All cited policy documents, statistics, and URLs were checked against public sources: primary institutional ones, except for the Korean AI-textbook entries noted above.
+
+\medskip\noindent In the revision of 26 December 2026, Claude (Anthropic) was used to check the bibliographic records against Crossref, to compile the Lean file (Lean 4.37.1, exit code 0), and to draft the added source notes, keywords, limitations and conclusion.
 
 \bibliographystyle{plainnat}
 \bibliography{../references}

@@ -79,8 +79,20 @@ The country evidence suggests four priorities. They are policy judgments, not ou
 
 ---
 
+## Limitations
+
+- The simulation describes one parameterization. The six student groups, their baselines, unit costs, readiness factors and response curves were chosen by the author, so the percentages reported here should not be read as forecasts for any country.
+- The country comparison draws on public documents with different years, definitions and education levels, and the Korean findings are cited partly through a news report and a secondary case study. It describes policies and does not estimate their effects.
+- The model is static. It leaves out teacher labour supply, peer effects, private tutoring and changes in the price of computation, any of which could change the ordering of the rules.
+
+## Conclusion
+
+At a fixed budget of $B=4.5$, moving from the utilitarian rule to an Atkinson rule with $\varepsilon=1$ lowered the mean outcome by less than 1% and the Gini coefficient by 18.1%. The maximin rule raised the worst-off group most, but at the upper end of its range it still lowered the mean from 84.8 to 73.7. Guaranteed floors mattered only when the budget was tight. In this model, then, the choice of rule is mainly a choice about distribution. Whether the same holds in schools has to be tested with trials that measure delayed, unassisted performance as well as assisted practice.
+
 ## AI-Assistance Disclosure
 
 This working paper, simulation code, unit tests, Lean 4 formalization, and bibliography were drafted with assistance from an AI research assistant (Gemini, Google) under the author's direction. All cited policy documents, dates, figures, and URLs were cross-checked against public sources as of December 2026. These are primary institutional sources except for the Korean AIDT entries, which cite a news report of the Board of Audit and Inspection findings and a secondary case study. The author bears full responsibility for the conceptual framing, verification, and any remaining errors.
 
 See `references.bib` for full BibTeX entries with verified URLs and DOIs.
+
+In the revision of 26 December 2026, Claude (Anthropic) was used to check the bibliographic records against Crossref, to compile the Lean file (Lean 4.37.1, exit code 0), and to draft the added source notes, keywords, limitations and conclusion.
