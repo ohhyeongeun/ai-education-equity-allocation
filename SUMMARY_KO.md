@@ -1,7 +1,7 @@
 # AI 기반 교육 기회의 형평성 있는 배분: 핵심 요약 (`SUMMARY_KO.md`)
 
 **저자:** 오현근 (`Hyeon-Geun Oh` / `吳賢根`)  
-**소속:** 청주대학교 지적학과 (Department of Cadastral Science, Cheongju University)  
+**소속:** 청주대학교 인문사회대학 지적학과 (Department of Land Management, College of Humanities and Social Sciences, Cheongju University)  
 **ORCID:** https://orcid.org/0009-0007-6327-2520  
 **기준일:** 2026년 12월 23일 (Working Paper, v0.1.0 이후 개정)
 
