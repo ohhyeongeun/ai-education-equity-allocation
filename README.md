@@ -43,3 +43,7 @@ cd paper && pdflatex paper.tex && bibtex paper && pdflatex paper.tex
 ## AI-Assistance Disclosure
 
 This working paper, computational simulation code, Lean 4 formalization, and documentation were drafted and verified with assistance from an AI research assistant (Gemini, Google) under the author's direction. All cited policy documents, institutional statistics, and URLs were checked against public sources (OECD, UNESCO, World Bank, EU, and official national ministries; the Korean AI-textbook entries use a news report and a secondary case study). The author retains full responsibility for the conceptual framing, interpretive judgments, verification, and any remaining errors.
+
+---
+
+**중국어판 / 中文译本:** [PDF](paper/paper.zh.pdf) · [LaTeX](paper/paper.zh.tex) — 내용이 다르면 영어판을 따릅니다. 内容如有出入，以英文版为准。

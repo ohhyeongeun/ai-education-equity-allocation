@@ -1,0 +1,106 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\xeCJKsetup{AutoFakeSlant=true}
+\usepackage{graphicx,booktabs,array,tabularx,xcolor,enumitem}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage[round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{xurl}
+\linespread{1.2}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{2em}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{图}
+\renewcommand{\refname}{参考文献}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\usepackage{float,multirow}
+\xeCJKsetup{CJKspace=false}
+
+
+\title{不同治理体制下人工智能教育机会的公平配置：\\优化、因果评估设计与比较政治分析}
+\author{吴贤根（Hyeon-Geun Oh）\\ 清州大学地籍学科，韩国清州\\ \small ORCID: \href{https://orcid.org/0009-0007-6327-2520}{0009-0007-6327-2520}}
+\date{2026年12月23日（工作论文，v0.1.0之后修订）\\[2pt] \small 中文译本；内容如有出入，以英文版为准}
+\begin{document}
+\maketitle
+\begin{abstract}
+人工智能（AI）可以降低个性化教学、多语言翻译与教师备课的边际成本，但缺乏引导的部署可能扩大收入、地域与语言之间既有的教育鸿沟。本工作论文考察政府如何在异质的学生群体之间配置有限的AI教育资源，包括算力与辅导词元（token）、教师专业发展、网络连接与本地化课程。本文结合（1）六国（芬兰、爱沙尼亚、新加坡、韩国、美国与印度）经核实的比较政策证据，（2）比较功利主义、Atkinson、最低保障混合与罗尔斯最大化最小（Maximin）规则的约束福利优化，（3）因果评估与算法审计框架，以及（4）以纯Lean 4.37.1对内部代数不变量的形式化，对各配置规则加以比较。在固定预算下，规则的选择对结果分布的改变远大于对均值的改变。模拟并未比较总支出不同的治理体制，其国家设定由作者选定。在程式化的六群体模拟中（$B=4.5$，种子\texttt{20261223}），由功利主义（$\varepsilon=0$）转为$\varepsilon=1$的Atkinson规则，平均结果的牺牲不足1\%（$84.805 \to 83.995$），而基尼系数下降18.1\%（$0.1929 \to 0.1580$），处境最差群体的结果提高$+7.50$分（$40.147 \to 47.644$）。
+
+\medskip
+\noindent\textbf{关键词：}教育中的人工智能；资源配置；教育公平；Atkinson福利函数；比较教育政策
+\end{abstract}
+
+\section{引言}
+国际证据凸显了AI迅速普及与公平、持久的学习之间的张力。据\emph{《OECD数字教育展望2026》}，2024年有37\%的初中教师在工作中使用AI（TALIS 2024），57\%认为AI能改进备课，72\%警告AI可能损害学术诚信 \citep{oecd2026deo}。同一报告概述的一项在土耳其进行的随机对照试验显示，使用通用生成式AI练习数学的学生，练习时得分高出$+48\%$，但在无辅助考试中低$-17\%$ \citep{oecd2026deo}。设计至关重要：使用带有学习保障的辅导版本的学生，练习成绩提高$+127\%$，考试得分则与对照组大致相同 \citep{bastani2025}。在全球层面，\citet{unesco2023gem}提醒，数字技术往往绕过最弱势的学习者；\citet{worldbank2026costing}则记录，2024年固定宽带普及率在低收入国家仅为1\%，中低收入国家为5\%，而中高收入国家为32\%，高收入国家为38\%。
+
+\paragraph{数据区分说明。}第~\ref{sec:comparative}节的国家政策统计与国际指标来自公共机构来源，惟韩国AI教科书的发现系经一篇新闻报道与一项二手案例研究引用。OECD支出数据涵盖不同的教育阶段、年份与经费来源，不应用于国家排名。相比之下，第~\ref{sec:model}--\ref{sec:results}节中的学生群体基线、单位成本、就绪因子与体制校准参数均为\emph{程式化的示例输入}，用于分离优化与制度权衡，而非各国学生微观数据。
+
+\section{经核实的比较政策证据}
+\label{sec:comparative}
+本文比较横跨不同福利国家与治理体制的六个国家：芬兰 \citep{oecd2025eag_fi,finland_edufi2025,eu2024aiact}、爱沙尼亚 \citep{oecd2025eag_ee,eestonia2025aileap,estonia_tihupe2026}、新加坡 \citep{singapore_moe_edtech,singapore_moe_sls}、韩国 \citep{oecd2025eag,korea_moe2024aidt,asiae2025bai,marluc2026korea_aidt}、美国 \citep{oecd2025eag_us,us_ed2023ai}与印度 \citep{india_pib2026ai,careers360udise2025,worldbank2026costing}。在韩国，监查院发现，采用AI数字教科书的学校中，2025年3月至5月使用10天及以上的学生仅占8.1\%，约60\%从未登录 \citep{asiae2025bai}。
+
+\section{数学表述与形式化验证}
+\label{sec:model}
+设$n$个学生群体$i = 1,\dots,n$的人口份额为$w_i > 0$（$\sum_i w_i = 1$），基线成就为$y_{0,i}$，就绪因子为$\alpha_i > 0$，单位提供成本为$c_i > 0$，最低保障为$m_i \ge 0$，容量上限为$u_i$。在凹生产函数$y_i(x_i) = y_{0,i} + 18 \alpha_i \ln(1 + x_i)$与预算约束$\sum_i w_i c_i x_i \le B$下，本文最大化等弹性/Atkinson社会福利，并考察最低保障混合规则（$\varepsilon=1$且$x_i \ge m_i$）与罗尔斯Maximin。结果是一个指数，并不以100为上限。$\varepsilon=1$规则对最终结果最大化$\sum_i w_i \ln y_i$；它不是Nash谈判规则，后者使用的是收益$y_i - y_{0,i}$。Maximin只确定处境最差者的结果，因此本文在各Maximin配置中报告均值最高者。纯Lean~4.37.1模块（\texttt{lean/\allowbreak{}Allocation\allowbreak{}Invariants.\allowbreak{}lean}；零Mathlib、零\texttt{sorry}、零自定义公理）证明离散配置上的内部代数不变量。
+
+\section{程式化模拟结果}
+\label{sec:results}
+在$B=4.5$时，处境最差的群体以4.066的成本达到其上限（$x=12$，$y_{\min}=64.01$）。剩余预算无论如何使用都不改变$y_{\min}$，因此Maximin配置的均值可落在66.36至73.65之间的任何位置；表~\ref{tab:summary}报告其上端。最低保障的成本为1.727，在该预算下几乎不构成约束，使混合规则与$\varepsilon=1$规则几乎相同。经费紧张时，保障才起作用：在$B=2.6$时，它使处境最差者的结果由42.16升至43.42，而均值由76.12降至75.88。
+
+\begin{table}[h]
+\centering
+\caption{各配置规则的程式化模拟结果（$B = 4.5$，种子\texttt{20261223}）。资料来源：作者模拟。}
+\label{tab:summary}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+配置规则 & 均值 & $y_{\min}$ & 基尼系数 & Theil-T & $A(\varepsilon=1)$ & 底部比率 \\
+\midrule
+功利主义（$\varepsilon=0$）     & 84.805 & 40.147 & 0.1929 & 0.0600 & 0.0625 & 0.4734 \\
+Atkinson（$\varepsilon=0.5$）      & 84.560 & 44.511 & 0.1735 & 0.0482 & 0.0498 & 0.5264 \\
+Atkinson（$\varepsilon=1.0$）      & 83.995 & 47.644 & 0.1580 & 0.0398 & 0.0409 & 0.5672 \\
+Atkinson（$\varepsilon=2.0$）      & 82.487 & 51.851 & 0.1342 & 0.0286 & 0.0292 & 0.6286 \\
+混合（最低保障$+\,\varepsilon=1$）  & 83.995 & 47.644 & 0.1580 & 0.0398 & 0.0409 & 0.5672 \\
+罗尔斯Maximin                  & 73.651 & 64.012 & 0.0883 & 0.0153 & 0.0145 & 0.8691 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../figures/fig1_allocation_rules_comparison.png}
+  \caption{各配置规则下的生均配置与引入AI后的基尼系数（程式化参数）。资料来源：作者模拟。}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../figures/fig2_pareto_frontier_regimes.png}
+  \caption{效率--公平Pareto前沿（Atkinson参数扫描）与作者指定的国家设定。B图仅为示例，不构成关于这些国家的证据。资料来源：作者模拟。}
+\end{figure}
+
+\section{局限}
+模拟只描述一种参数设定。六个学生群体及其基线、单位成本、就绪因子与反应曲线均由作者选定，因此本文报告的百分比不应读作对任何国家的预测。
+
+国家比较所依据的公开文件在年份、定义与教育阶段上各不相同，韩国的发现部分经新闻报道与二手案例研究引用。它描述政策，而不估计其效果。
+
+模型是静态的，未纳入教师劳动供给、同伴效应、课外补习与计算价格的变化，其中任何一项都可能改变各规则的排序。
+
+\section{结论}
+在$B=4.5$的固定预算下，由功利主义规则转为$\varepsilon=1$的Atkinson规则，使平均结果下降不到1\%，基尼系数下降18.1\%。Maximin规则对处境最差群体的提升最大，但即使取其区间上端，均值仍由84.8降至73.7。最低保障只在预算紧张时才起作用。因此，在该模型中，规则的选择主要是关于分配的选择。学校中是否同样如此，须以既测量有辅助练习、也测量延后的无辅助表现的试验来检验。
+
+\section*{人工智能辅助声明}
+本工作论文、模拟代码、单元测试与Lean~4形式化，系在作者指导下，借助人工智能研究助手（Gemini，Google）起草。全部所引政策文件、统计与URL均对照公开来源核查；除上文注明的韩国AI教科书条目外，均为一手机构来源。
+
+\medskip\noindent 在2026年12月26日的修订中，使用Claude（Anthropic）对照Crossref核查文献记录，编译Lean文件（Lean 4.37.1，退出码0），起草新增的资料来源说明、关键词、局限与结论，并准备本中文译本。
+
+\bibliographystyle{plainnat}
+\bibliography{../references}
+\end{document}
